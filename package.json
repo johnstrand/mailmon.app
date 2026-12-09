@@ -21,7 +21,7 @@
     "build:linux": "electron-vite build && electron-builder --linux"
   },
   "dependencies": {
-    "@azure/msal-node": "^7.1.0",
+    "@azure/msal-node": "^7.2.4",
     "@electron-toolkit/preload": "^3.0.2",
     "@electron-toolkit/utils": "^4.0.0",
     "@microsoft/microsoft-graph-client": "^3.0.7",
@@ -37,9 +37,9 @@
     "@types/react-dom": "^19.2.3",
     "@vitejs/plugin-react": "^5.1.1",
     "cross-env": "^10.1.0",
-    "electron": "^45.2.1",
-    "electron-builder": "^26.0.12",
-    "electron-vite": "^5.0.0",
+    "electron": "^45.6.2",
+    "electron-builder": "^26.18.1",
+    "electron-vite": "^6.0.0",
     "eslint": "^9.39.1",
     "eslint-plugin-react": "^7.37.5",
     "eslint-plugin-react-hooks": "^7.0.1",
@@ -48,6 +48,15 @@
     "react": "^19.2.1",
     "react-dom": "^19.2.1",
     "typescript": "^5.9.3",
-    "vite": "^7.2.6"
+    "vite": "^7.3.8"
+  },
+  "overrides": {
+    "tar": "^8.1.5",
+    "app-builder-lib": {
+      "minimatch": "^11.0.12"
+    },
+    "@electron/universal": {
+      "minimatch": "^11.0.12"
+    }
   }
 }
