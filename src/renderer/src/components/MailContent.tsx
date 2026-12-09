@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { MailMessage } from '../types/mail'
+import { useResolvedMailHtml } from '../hooks/useResolvedMailHtml'
 import { CreateTodoModal } from './CreateTodoModal'
 
 interface Props {
@@ -16,6 +17,7 @@ export function MailContent({
   onAddToast
 }: Props): React.JSX.Element {
   const [showTodo, setShowTodo] = useState(false)
+  const { html, loadingImages } = useResolvedMailHtml(message)
 
   if (!message) {
     return (
@@ -45,6 +47,7 @@ export function MailContent({
             <div className="mt-0.5 text-xs text-gray-400">
               {new Date(message.receivedDateTime).toLocaleString()}
               <span className="ml-2 text-blue-500">{message.mailbox}</span>
+              {loadingImages && <span className="ml-2 text-gray-500">Loading images…</span>}
             </div>
           </div>
 
@@ -114,13 +117,10 @@ export function MailContent({
 
       {/* Body */}
       <div className="flex-1 overflow-auto bg-gray-50 p-4">
-        {message.body.contentType === 'html' ? (
+        {message.body.contentType.toLowerCase() === 'html' ? (
           <iframe
-            srcDoc={
-              /<head[\s>]/i.test(message.body.content)
-                ? message.body.content.replace(/<head([^>]*)>/i, '<head$1><base target="_blank">')
-                : `<base target="_blank">${message.body.content}`
-            }
+            key={message.id}
+            srcDoc={html}
             sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox"
             className="w-full h-full min-h-[400px] bg-white rounded border border-gray-200"
             title="Mail body"
