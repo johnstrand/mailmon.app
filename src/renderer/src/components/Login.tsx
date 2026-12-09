@@ -1,7 +1,27 @@
+import { useState } from 'react'
 import { useAuth } from '../hooks/useAuth'
+
+function formatAuthError(err: unknown): string {
+  const raw = err instanceof Error ? err.message : 'Sign-in failed'
+  return raw.replace(/^Error invoking remote method '[^']+':\s*(?:Error:\s*)?/i, '')
+}
 
 export function Login(): React.JSX.Element {
   const { login } = useAuth()
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  const handleLogin = async (): Promise<void> => {
+    setLoading(true)
+    setError(null)
+    try {
+      await login()
+    } catch (err) {
+      setError(formatAuthError(err))
+    } finally {
+      setLoading(false)
+    }
+  }
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-50">
@@ -26,11 +46,20 @@ export function Login(): React.JSX.Element {
         <p className="text-gray-500 text-sm text-center">
           Sign in with your Microsoft 365 account to monitor your unread mail.
         </p>
+        {error && (
+          <div
+            role="alert"
+            className="bg-red-50 border border-red-200 text-red-700 text-xs rounded-md px-3 py-2 w-full break-words"
+          >
+            {error}
+          </div>
+        )}
         <button
-          onClick={() => login()}
-          className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg transition-colors"
+          onClick={handleLogin}
+          disabled={loading}
+          className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white font-medium rounded-lg transition-colors"
         >
-          Sign in with Microsoft
+          {loading ? 'Signing in…' : 'Sign in with Microsoft'}
         </button>
       </div>
     </div>

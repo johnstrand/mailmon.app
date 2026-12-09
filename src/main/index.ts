@@ -69,6 +69,11 @@ async function interactiveLogin(): Promise<void> {
 
       try {
         const urlObj = new URL(url)
+        const oauthError = urlObj.searchParams.get('error')
+        if (oauthError) {
+          const errorDesc = urlObj.searchParams.get('error_description')
+          throw new Error(errorDesc ? `${oauthError}: ${errorDesc}` : oauthError)
+        }
         const code = urlObj.searchParams.get('code')
         if (!code) throw new Error('No auth code in redirect')
 
@@ -76,7 +81,8 @@ async function interactiveLogin(): Promise<void> {
           code,
           scopes: SCOPES,
           redirectUri: REDIRECT_URI,
-          codeVerifier: verifier
+          codeVerifier: verifier,
+          nonce
         }
         await msalClient.acquireTokenByCode(tokenRequest)
         resolve()
@@ -86,11 +92,17 @@ async function interactiveLogin(): Promise<void> {
     }
 
     // Azure AD may redirect via a 302 (will-redirect) or JS navigation (will-navigate)
-    authWindow.webContents.on('will-redirect', (_event, url) => {
+    authWindow.webContents.on('will-redirect', (event, url) => {
+      if (url.startsWith(REDIRECT_URI)) {
+        event.preventDefault()
+      }
       handleAuthRedirect(url)
     })
 
-    authWindow.webContents.on('will-navigate', (_event, url) => {
+    authWindow.webContents.on('will-navigate', (event, url) => {
+      if (url.startsWith(REDIRECT_URI)) {
+        event.preventDefault()
+      }
       handleAuthRedirect(url)
     })
 
@@ -122,7 +134,12 @@ async function getAccessToken(): Promise<string> {
 // ─── IPC handlers ────────────────────────────────────────────────────────────
 
 ipcMain.handle('auth:login', async () => {
-  await interactiveLogin()
+  try {
+    await interactiveLogin()
+  } catch (err) {
+    console.error('Interactive login failed:', err)
+    throw err
+  }
 })
 
 ipcMain.handle('auth:logout', async () => {
