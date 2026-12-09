@@ -52,6 +52,8 @@
   },
   "overrides": {
     "tar": "^8.1.5",
+    "@electron/asar": "^4.3.2",
+    "rimraf": "^6.1.4",
     "app-builder-lib": {
       "minimatch": "^11.0.12"
     },
